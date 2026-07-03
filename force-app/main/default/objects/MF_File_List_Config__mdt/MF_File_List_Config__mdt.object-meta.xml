@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Per-object and per-record-type configuration for mf-custom-file-list. Author: Samuel Ramirez &lt;sam@sramirez.net&gt;, MiaForce LLC.</description>
+    <label>MF File List Config</label>
+    <pluralLabel>MF File List Configs</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

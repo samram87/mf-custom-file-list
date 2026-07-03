@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Allow_Upload__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description>Show upload action when the user can add files to the record.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Allow Upload</label>
+    <type>Checkbox</type>
+</CustomField>

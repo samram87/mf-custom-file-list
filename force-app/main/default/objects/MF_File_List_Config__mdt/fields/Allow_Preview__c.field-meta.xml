@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Allow_Preview__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>When true, reserves one third of the component width for inline image or PDF preview on title click.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Allow Preview</label>
+    <type>Checkbox</type>
+</CustomField>

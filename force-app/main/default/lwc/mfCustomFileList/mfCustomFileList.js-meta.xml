@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>MF Custom File List</masterLabel>
+    <description>Configurable Files related list driven by MF_File_List_Config__mdt. Author: Samuel Ramirez &lt;sam@sramirez.net&gt;, MiaForce LLC.</description>
+    <targets>
+        <target>lightning__RecordPage</target>
+    </targets>
+</LightningComponentBundle>

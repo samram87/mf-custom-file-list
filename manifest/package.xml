@@ -1,4 +1,41 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>MF_CustomFileListController</members>
+        <members>MF_CustomFileListControllerTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>MF_File_List_Config.Account_Default</members>
+        <members>MF_File_List_Config.Opportunity_Default</members>
+        <name>CustomMetadata</name>
+    </types>
+    <types>
+        <members>MF_File_List_Config__mdt.Allow_Delete__c</members>
+        <members>MF_File_List_Config__mdt.Allow_Preview__c</members>
+        <members>MF_File_List_Config__mdt.Allow_Upload__c</members>
+        <members>MF_File_List_Config__mdt.Columns_JSON__c</members>
+        <members>MF_File_List_Config__mdt.File_Type_Filter__c</members>
+        <members>MF_File_List_Config__mdt.Is_Active__c</members>
+        <members>MF_File_List_Config__mdt.Object_API_Name__c</members>
+        <members>MF_File_List_Config__mdt.Page_Size__c</members>
+        <members>MF_File_List_Config__mdt.Record_Type_Developer_Name__c</members>
+        <members>MF_File_List_Config__mdt.Section_Title__c</members>
+        <members>MF_File_List_Config__mdt.Sort_Direction__c</members>
+        <members>MF_File_List_Config__mdt.Sort_Field__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>MF_File_List_Config__mdt</members>
+        <name>CustomObject</name>
+    </types>
+    <types>
+        <members>mfCustomFileList</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    <types>
+        <members>MF_Custom_File_List_User</members>
+        <name>PermissionSet</name>
+    </types>
     <version>67.0</version>
 </Package>

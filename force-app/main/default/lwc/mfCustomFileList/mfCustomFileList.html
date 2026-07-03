@@ -1,0 +1,222 @@
+<template>
+    <!--
+        mfCustomFileList — mf-custom-file-list
+        @author Samuel Ramirez <sam@sramirez.net>
+                MiaForce LLC
+    -->
+    <article class="related-list-card slds-card slds-card_boundary">
+        <div class="slds-card__header slds-grid">
+            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                <div class="slds-media__figure">
+                    <lightning-icon
+                        icon-name="standard:file"
+                        size="small"
+                        alternative-text="Files"
+                    ></lightning-icon>
+                </div>
+                <div class="slds-media__body">
+                    <h2 class="slds-card__header-title">
+                        <span class="related-list-title slds-truncate">{headerTitle}</span>
+                    </h2>
+                </div>
+            </header>
+            <div class="slds-no-flex related-list-header-actions">
+                <lightning-button-icon
+                    icon-name="utility:filter"
+                    alternative-text="Search files"
+                    title={filterButtonTitle}
+                    variant={filterButtonVariant}
+                    onclick={handleToggleSearch}
+                ></lightning-button-icon>
+                <lightning-button-icon
+                    icon-name="utility:refresh"
+                    alternative-text="Refresh"
+                    title="Refresh"
+                    variant="border-filled"
+                    onclick={handleRefresh}
+                ></lightning-button-icon>
+            </div>
+        </div>
+
+        <template lwc:if={showSearch}>
+            <div class="related-list-search">
+                <lightning-input
+                    type="search"
+                    label="Search files"
+                    variant="label-hidden"
+                    placeholder="Search by title, type, owner..."
+                    value={searchTerm}
+                    onchange={handleSearchChange}
+                ></lightning-input>
+            </div>
+        </template>
+
+        <div class="slds-card__body related-list-body">
+            <template lwc:if={isLoading}>
+                <div class="related-list-state">
+                    <lightning-spinner alternative-text="Loading files" size="small"></lightning-spinner>
+                </div>
+            </template>
+
+            <template lwc:if={errorMessage}>
+                <div class="related-list-state slds-text-color_error">
+                    {errorMessage}
+                </div>
+            </template>
+
+            <template lwc:if={showNoConfigState}>
+                <div class="related-list-state slds-text-body_regular">
+                    No file list configuration found for
+                    <strong> {resolvedObjectApiName}</strong>
+                    <template lwc:if={resolvedRecordTypeDeveloperName}>
+                        (Record Type: {resolvedRecordTypeDeveloperName})
+                    </template>.
+                    Add an active <strong>MF File List Config</strong> custom metadata record.
+                </div>
+            </template>
+
+            <template lwc:if={hasConfig}>
+                <template lwc:if={showUploadAction}>
+                    <div class="related-list-upload">
+                        <lightning-file-upload
+                            label="Upload Files"
+                            record-id={recordId}
+                            onuploadfinished={handleUploadFinished}
+                            multiple
+                        ></lightning-file-upload>
+                    </div>
+                </template>
+
+                <template lwc:if={hasFiles}>
+                    <template lwc:if={showNoSearchResults}>
+                        <div class="related-list-state slds-text-body_regular">
+                            No files match your search.
+                        </div>
+                    </template>
+
+                    <template lwc:if={hasDisplayedFiles}>
+                    <div class="related-list-content">
+                        <div class={tableAreaClass}>
+                            <div class="related-list-table">
+                                <lightning-datatable
+                                    key-field="contentDocumentId"
+                                    data={displayedFiles}
+                                    columns={tableColumns}
+                                    hide-checkbox-column
+                                    onrowaction={handleRowAction}
+                                ></lightning-datatable>
+                            </div>
+                        </div>
+
+                        <template lwc:if={showPreviewPanel}>
+                            <aside class="related-list-preview-panel" aria-label="File preview">
+                                <div class="related-list-preview-title slds-truncate">
+                                    Preview
+                                </div>
+
+                                <template lwc:if={showPreviewEmptyState}>
+                                    <div class="related-list-preview-empty slds-text-body_small">
+                                        Select a file title to preview an image or PDF here.
+                                    </div>
+                                </template>
+
+                                <template lwc:if={showPreviewImageContainer}>
+                                    <div class="related-list-preview-media">
+                                        <template lwc:if={showPreviewImageLoading}>
+                                            <div class="related-list-preview-loading">
+                                                <lightning-spinner
+                                                    alternative-text="Loading preview"
+                                                    size="small"
+                                                ></lightning-spinner>
+                                            </div>
+                                        </template>
+                                        <img
+                                            class={previewImageClass}
+                                            src={previewImageUrl}
+                                            alt={previewFileTitle}
+                                            onload={handleImagePreviewLoad}
+                                            onerror={handleImagePreviewError}
+                                        />
+                                    </div>
+                                    <div class="related-list-preview-caption slds-truncate">
+                                        {previewFileTitle}
+                                    </div>
+                                </template>
+
+                                <template lwc:if={showPreviewPdfError}>
+                                    <div class="related-list-preview-empty">
+                                        <lightning-icon
+                                            icon-name="doctype:pdf"
+                                            size="large"
+                                            alternative-text="PDF"
+                                        ></lightning-icon>
+                                        <p class="slds-text-body_small slds-m-top_small">
+                                            {previewPdfErrorMessage}
+                                        </p>
+                                    </div>
+                                </template>
+
+                                <template lwc:if={showPreviewPdf}>
+                                    <div class="related-list-preview-pdf-pages">
+                                        <template for:each={pdfPreviewPages} for:item="pdfPage">
+                                            <img
+                                                key={pdfPage.key}
+                                                class="related-list-preview-pdf-page"
+                                                src={pdfPage.url}
+                                                alt={previewFileTitle}
+                                            />
+                                        </template>
+
+                                        <template lwc:if={showPreviewPdfLoading}>
+                                            <div class="related-list-preview-loading related-list-preview-loading_inline">
+                                                <lightning-spinner
+                                                    alternative-text="Loading preview"
+                                                    size="small"
+                                                ></lightning-spinner>
+                                            </div>
+                                        </template>
+                                    </div>
+
+                                    <template lwc:if={pendingPdfPreviewPage}>
+                                        <img
+                                            class="related-list-preview-pdf-page related-list-preview-pdf-page_hidden"
+                                            src={pendingPdfPreviewPage.url}
+                                            alt={previewFileTitle}
+                                            data-page={pendingPdfPreviewPage.pageNum}
+                                            onload={handlePdfPageLoad}
+                                            onerror={handlePdfPageError}
+                                        />
+                                    </template>
+
+                                    <div class="related-list-preview-caption slds-truncate">
+                                        {previewFileTitle}
+                                    </div>
+                                </template>
+
+                                <template lwc:if={showPreviewPlaceholder}>
+                                    <div class="related-list-preview-empty">
+                                        <lightning-icon
+                                            icon-name="doctype:attachment"
+                                            size="large"
+                                            alternative-text="File"
+                                        ></lightning-icon>
+                                        <p class="slds-text-body_small slds-m-top_small">
+                                            {previewPlaceholderMessage}
+                                        </p>
+                                    </div>
+                                </template>
+                            </aside>
+                        </template>
+                    </div>
+                    </template>
+                </template>
+
+                <template lwc:if={showEmptyState}>
+                    <div class="related-list-state slds-text-body_regular">
+                        No files linked to this record yet.
+                    </div>
+                </template>
+            </template>
+        </div>
+    </article>
+</template>
