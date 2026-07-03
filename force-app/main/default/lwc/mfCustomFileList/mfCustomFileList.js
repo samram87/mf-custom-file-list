@@ -44,6 +44,16 @@ export default class MfCustomFileList extends NavigationMixin(LightningElement) 
     previewImageLoaded = false;
     showSearch = false;
     searchTerm = '';
+    createdDateFrom = '';
+    createdDateTo = '';
+
+    get hasActiveFilters() {
+        return Boolean(
+            this.searchTerm?.trim() ||
+                this.createdDateFrom ||
+                this.createdDateTo
+        );
+    }
 
     get headerTitle() {
         const title = this.config?.sectionTitle || 'Files';
@@ -51,7 +61,7 @@ export default class MfCustomFileList extends NavigationMixin(LightningElement) 
         const visibleCount = this.displayedFiles.length;
 
         if (totalCount > 0) {
-            if (this.searchTerm?.trim()) {
+            if (this.hasActiveFilters) {
                 return `${title} (${visibleCount} of ${totalCount})`;
             }
             return `${title} (${totalCount})`;
@@ -68,13 +78,24 @@ export default class MfCustomFileList extends NavigationMixin(LightningElement) 
     }
 
     get displayedFiles() {
+        let results = this.files;
         const term = this.searchTerm?.trim().toLowerCase();
 
-        if (!term) {
-            return this.files;
+        if (term) {
+            results = results.filter((file) => this.fileMatchesSearch(file, term));
         }
 
-        return this.files.filter((file) => this.fileMatchesSearch(file, term));
+        if (this.createdDateFrom || this.createdDateTo) {
+            results = results.filter((file) =>
+                this.fileMatchesDateRange(
+                    file,
+                    this.createdDateFrom,
+                    this.createdDateTo
+                )
+            );
+        }
+
+        return results;
     }
 
     get hasDisplayedFiles() {
@@ -84,18 +105,18 @@ export default class MfCustomFileList extends NavigationMixin(LightningElement) 
     get showNoSearchResults() {
         return (
             this.hasFiles &&
-            Boolean(this.searchTerm?.trim()) &&
+            this.hasActiveFilters &&
             !this.hasDisplayedFiles &&
             !this.isLoading
         );
     }
 
     get filterButtonVariant() {
-        return this.showSearch || this.searchTerm?.trim() ? 'brand' : 'border-filled';
+        return this.showSearch || this.hasActiveFilters ? 'brand' : 'border-filled';
     }
 
     get filterButtonTitle() {
-        return this.showSearch ? 'Hide search' : 'Search files';
+        return this.showSearch ? 'Hide filters' : 'Filter files';
     }
 
     get allowPreview() {
@@ -344,12 +365,26 @@ export default class MfCustomFileList extends NavigationMixin(LightningElement) 
         this.showSearch = !this.showSearch;
 
         if (!this.showSearch) {
-            this.searchTerm = '';
+            this.clearFilters();
         }
     }
 
     handleSearchChange(event) {
         this.searchTerm = event.target.value;
+    }
+
+    handleCreatedDateFromChange(event) {
+        this.createdDateFrom = event.target.value;
+    }
+
+    handleCreatedDateToChange(event) {
+        this.createdDateTo = event.target.value;
+    }
+
+    clearFilters() {
+        this.searchTerm = '';
+        this.createdDateFrom = '';
+        this.createdDateTo = '';
     }
 
     fileMatchesSearch(file, term) {
@@ -358,10 +393,50 @@ export default class MfCustomFileList extends NavigationMixin(LightningElement) 
             file.fileType,
             file.fileExtension,
             file.ownerName,
-            file.contentSizeLabel
+            file.contentSizeLabel,
+            file.createdDateLabel
         ];
 
         return values.some((value) => (value || '').toLowerCase().includes(term));
+    }
+
+    fileMatchesDateRange(file, fromValue, toValue) {
+        if (!fromValue && !toValue) {
+            return true;
+        }
+
+        if (!file.createdDate) {
+            return false;
+        }
+
+        const fileDay = this.toUtcDay(new Date(file.createdDate));
+
+        if (fromValue) {
+            const fromDay = this.toUtcDay(this.parseDateInput(fromValue));
+
+            if (fileDay < fromDay) {
+                return false;
+            }
+        }
+
+        if (toValue) {
+            const toDay = this.toUtcDay(this.parseDateInput(toValue));
+
+            if (fileDay > toDay) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    parseDateInput(value) {
+        const [year, month, day] = value.split('-').map(Number);
+        return new Date(year, month - 1, day);
+    }
+
+    toUtcDay(date) {
+        return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
     }
 
     handleUploadFinished() {

@@ -23,7 +23,7 @@
             <div class="slds-no-flex related-list-header-actions">
                 <lightning-button-icon
                     icon-name="utility:filter"
-                    alternative-text="Search files"
+                    alternative-text="Filter files"
                     title={filterButtonTitle}
                     variant={filterButtonVariant}
                     onclick={handleToggleSearch}
@@ -48,6 +48,24 @@
                     value={searchTerm}
                     onchange={handleSearchChange}
                 ></lightning-input>
+                <div class="related-list-search-dates slds-grid slds-gutters_x-small slds-m-top_x-small">
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            type="date"
+                            label="Created from"
+                            value={createdDateFrom}
+                            onchange={handleCreatedDateFromChange}
+                        ></lightning-input>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            type="date"
+                            label="Created to"
+                            value={createdDateTo}
+                            onchange={handleCreatedDateToChange}
+                        ></lightning-input>
+                    </div>
+                </div>
             </div>
         </template>
 
@@ -90,7 +108,7 @@
                 <template lwc:if={hasFiles}>
                     <template lwc:if={showNoSearchResults}>
                         <div class="related-list-state slds-text-body_regular">
-                            No files match your search.
+                            No files match your filters.
                         </div>
                     </template>
 
