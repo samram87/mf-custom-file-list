@@ -40,7 +40,12 @@
 }
 
 .related-list-search-dates {
-    align-items: end;
+    align-items: start;
+}
+
+.related-list-search-date-field {
+    align-self: start;
+    min-height: 4.75rem;
 }
 
 .related-list-title {
